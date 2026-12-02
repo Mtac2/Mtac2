@@ -1271,7 +1271,7 @@ let declare_mind env sigma params sigs mut_constrs =
     mind_entry_inds
   in
   let mind_entry_params = CVars.subst_univs_level_context usubst mind_entry_params in
-  let _ = DeclareInd.declare_mutual_inductive_with_eliminations
+  let _ = DeclareInd.declare_mutual_inductive_with_eliminations ~poly:PolyFlags.default
             {mind_entry_record=None;
              mind_entry_finite=Declarations.Finite;
              mind_entry_inds;
