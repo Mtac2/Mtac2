@@ -100,7 +100,7 @@ Polymorphic Definition stepIfTrue :=
   (stepNdo IfT) &> try (discriminate || T.assumption).
 
 Definition UnsoledGoals : Exception. constructor. Qed.
-Notation "t '[x]'" := (t &> T.raise UnsoledGoals) (at level 0).
+Notation "t '[x]'" := (t &> T.raise UnsoledGoals) (at level 1, left associativity).
 
 Lemma alwas_sc_mtac2 : forall p, steps p ;;.
 MProof.
