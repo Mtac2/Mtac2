@@ -205,7 +205,7 @@ Qed.
 execute an Mtactic. We use the [ltac:] escape to be able to write Ltac code
 inside a term, and then we use Mtac2's (Ocaml) tactic [mrun] to execute, in this
 case, the [apply] tactic. *)
-Notation "x ?" := (ltac:(mrun (apply x))) (at level 0).
+Notation "x ?" := (ltac:(mrun (apply x))) (at level 1, left associativity).
 
 (** With this notation, we can now let Coq infer the number of arguments that a
 term should have. *)

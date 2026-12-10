@@ -33,7 +33,7 @@ Import M.notations.
 
 Notation "t 'mwith' ( k := u )" :=
   (ltac:(mrun (r <- M.mwith t k u; dcase r with _ as x in M.ret x)%MC))
-    (at level 0).
+    (at level 1, left associativity).
 
 (** creation of exceptions *)
 Definition new_exception name := M.declare dok_Definition name true exception;; M.ret tt.
