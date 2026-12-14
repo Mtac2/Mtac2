@@ -1060,8 +1060,8 @@ let run_declare_implicits env sigma gr impls =
                    idx := !idx - 1; ret
                 ) impls in
   (* since there is no way to declare something explicit, we clear implicits first *)
-  let () = Impargs.declare_manual_implicits false gr [] in
-  let () = Impargs.maybe_declare_manual_implicits false gr impls in
+  let () = Impargs.declare_manual_implicits SuperGlobal gr [] in
+  let () = Impargs.maybe_declare_manual_implicits SuperGlobal gr impls in
   (sigma, CoqUnit.mkTT)
 
 
