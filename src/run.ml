@@ -21,6 +21,8 @@ open Evarconv
 open Constrs
 open CClosure
 
+let mk_clos a b = mk_clos None a b
+
 let get_ts env = Conv_oracle.get_transp_state (Environ.oracle env)
 
 let ts_var_full =
@@ -1378,6 +1380,7 @@ let _zip_term m stk =
         *)
         assert false
     | Zproj (p,r)::s ->
+        let p = cval p in
         let t = mkProj (Projection.make p true, r, m) in
         zip_term zfun t s
     | Zfix(fx,par)::s ->
@@ -1430,7 +1433,7 @@ let mk_fapp hd args =
   let usubs_id = Esubst.subs_id 0, UVars.Instance.empty in
   let usubs = Array.fold_right (fun arg accu -> CClosure.usubs_cons arg accu) args usubs_id in
   let usubs = CClosure.usubs_cons hd usubs in
-  CClosure.mk_clos usubs (mkApp (mkRel 1, fargs))
+  mk_clos usubs (mkApp (mkRel 1, fargs))
 
 (* Create a new fconstr cell to break sharing *)
 let mk_cell c =
@@ -1438,7 +1441,7 @@ let mk_cell c =
   let usubs = CClosure.usubs_cons c (Esubst.subs_id 0, UVars.Instance.empty) in
   (* This is a dummy cast that is immediately reduced away. We cannot put the
      Rel directly otherwise mk_clos is optimized to keep sharing. *)
-  CClosure.mk_clos usubs (mkCast (mkRel 1, DEFAULTcast, mkProp))
+  mk_clos usubs (mkCast (mkRel 1, DEFAULTcast, mkProp))
 
 let pop_args num stack =
   let rec pop_args num stack =
@@ -1465,7 +1468,7 @@ let pop_args num stack =
   else (Array.concat argss, stack)
 
 let unfold_reference env (cst, u) = match Environ.lookup_constant cst env with
-  | { const_body = Def b } -> Some (CClosure.mk_clos (Esubst.subs_id 0, u) b)
+  | { const_body = Def b } -> Some (mk_clos (Esubst.subs_id 0, u) b)
   | { const_body = (OpaqueDef _ | Undef _ | Primitive _ | Symbol _) } -> None
   | exception Not_found -> None
 
@@ -1628,7 +1631,7 @@ and eval ctxt (vms : vm list) ?(reduced_to_let=false) t =
 
   (* [whd_stack] considers unfolded primitive projections fully reduced. That will not do. *)
   | Monadic, FProj (proj, r, t) ->
-      let stack = Zproj (Projection.repr proj, r) :: stack in
+      let stack = Zproj (mkc None @@ Projection.repr proj, r) :: stack in
       let ctxt = {ctxt with stack} in
       (eval[@tailcall]) ctxt vms t
 
